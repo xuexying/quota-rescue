@@ -1,0 +1,10 @@
+# local state and generated receipts (they contain your own data)
+state.json
+run.json
+out/
+# packaging
+quota-rescue.zip
+# python / OS
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>额度打捞小票</title>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--counter:#c8cdc5;--counter-ink:#3c423c;--paper:#fbfbf6;--ink:#25242d;--fade:#7f7e8a;--stamp:#c9291f;
+--f-display:"Doto","IBM Plex Mono",monospace;--f-mono:"IBM Plex Mono","Noto Sans SC",ui-monospace,monospace;--f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--counter:#181a1b;--counter-ink:#aab0a8;--paper:#f4f4ee;color-scheme:dark}}
+:root[data-theme="dark"]{--counter:#181a1b;--counter-ink:#aab0a8;--paper:#f4f4ee;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}
+body{background:var(--counter);color:var(--ink);font:15px/1.65 var(--f-body);-webkit-font-smoothing:antialiased;padding:28px 16px 64px}
+a{color:inherit;text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.desk{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:372px minmax(0,1fr);gap:20px 44px;align-items:start}
+.note{grid-column:1/-1;margin:0;font-size:13px;color:var(--counter-ink);max-width:70ch}
+.runs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.runs button{font:500 12px/1 var(--f-mono);padding:8px 10px;background:transparent;color:var(--counter-ink);border:1.5px dashed currentColor;border-radius:2px;cursor:pointer}
+.runs button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-style:solid;border-color:var(--paper)}
+.slipwrap{filter:drop-shadow(0 1px 0 rgba(0,0,0,.08)) drop-shadow(0 14px 22px rgba(0,0,0,.16));min-width:0}
+.slip{--top:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg);--bot:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg);
+background:var(--paper);color:var(--ink);padding:30px 24px 34px;-webkit-mask:var(--top) top/12px 51% repeat-x,var(--bot) bottom/12px 51% repeat-x;mask:var(--top) top/12px 51% repeat-x,var(--bot) bottom/12px 51% repeat-x}
+.front{position:sticky;top:20px}.front .slip{transform:rotate(-.6deg)}
+.rule{border:0;border-top:1.5px dashed var(--ink);opacity:.45;margin:16px 0}
+.shop{text-align:center;font:700 19px/1.3 var(--f-body);letter-spacing:.32em;margin:0}
+.shop small{display:block;font:500 11px/1.6 var(--f-mono);letter-spacing:.3em;margin-top:2px}
+.kind{text-align:center;font:500 12px/1.5 var(--f-mono);color:var(--fade);margin:6px 0 0}
+.total{position:relative;margin:18px 0 6px;min-height:150px}
+.total .num{font:900 clamp(46px,14vw,62px)/1 var(--f-display);letter-spacing:-.02em;display:block;white-space:nowrap}
+.total .unit{font:500 12px/1.6 var(--f-mono);display:block;margin-top:8px}.total .sub{font-size:13px;color:var(--fade);display:block}
+.stamp{position:absolute;right:-4px;top:58px;width:96px;height:96px;border-radius:50%;border:2.5px solid var(--stamp);color:var(--stamp);display:grid;place-content:center;text-align:center;
+transform:rotate(14deg);mix-blend-mode:multiply;opacity:.86;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5.5px var(--stamp)}
+.stamp b{font:700 20px/1.1 var(--f-body);letter-spacing:.12em}.stamp i{font:600 9.5px/1.4 var(--f-mono);font-style:normal;letter-spacing:.14em}
+.stamp.trial{position:static;display:inline-grid;border-radius:3px;width:auto;height:auto;padding:5px 10px;margin-top:12px;transform:rotate(-4deg);box-shadow:none}.stamp.trial b{font-size:13px}
+@media (prefers-reduced-motion:no-preference){.stamp{animation:thump .5s cubic-bezier(.2,1.4,.4,1) .35s backwards}@keyframes thump{from{scale:1.9;opacity:0}}}
+.gauge{margin:14px 0 0}.gauge .row{display:flex;justify-content:space-between;gap:8px;font-size:13px}.gauge .row b{font:600 13px/1.65 var(--f-mono)}
+.bar{display:flex;height:16px;border:1.5px solid var(--ink);margin:4px 0 0;overflow:hidden}.bar i{display:block;height:100%}
+.you{background:var(--ink)}.got{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--fade);margin:10px 0 0;padding:0;list-style:none}
+.legend span{display:inline-block;width:14px;height:10px;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+.why{font-size:14px;margin:0}.why b,.lab{display:block;font:500 12px/1.6 var(--f-mono);color:var(--fade);margin:0 0 6px}
+.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}.meta dt{color:var(--fade)}
+.meta dd,.sum dd{margin:0;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.barcode{text-align:center;margin:18px 0 0}.barcode span{display:flex;justify-content:center;height:44px}.barcode span i{display:block;height:100%;background:var(--ink)}
+.barcode small{font:500 11px/1.4 var(--f-mono);letter-spacing:.2em}
+.detail .slip{padding:30px 28px 38px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+.dhead h2{font:700 16px/1.4 var(--f-body);letter-spacing:.2em;margin:0}.dhead span{font:500 12px/1.4 var(--f-mono);color:var(--fade)}
+.item{padding:18px 0 4px}.item + .item{border-top:1.5px dashed rgba(37,36,45,.45)}
+.item header{display:flex;align-items:baseline;gap:10px;font:500 12px/1.5 var(--f-mono)}
+.item header .dots{flex:1;border-bottom:1.5px dotted var(--fade);transform:translateY(-3px);min-width:16px}.item header .tk{font-weight:600;white-space:nowrap}
+.item h3{font:700 19px/1.5 var(--f-body);margin:8px 0 12px;text-wrap:balance;max-width:30em}
+.item dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px 14px}
+.item dt{font:500 12px/1.9 var(--f-mono);color:var(--fade)}.item dt small{display:block;font-size:10.5px;line-height:1.2;letter-spacing:.04em}
+.item dd{margin:0;max-width:36em}.item dd p{margin:0 0 6px}.item dd.fb p{padding-left:14px;position:relative}
+.item dd.fb p::before{content:"";position:absolute;left:0;top:.72em;width:7px;border-top:1.5px solid var(--ink)}
+.item .next{font-weight:500;background:linear-gradient(transparent 62%,rgba(201,41,31,.16) 62%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.item dd.src a{display:block;font-size:13px;overflow-wrap:anywhere}.item dd.src em{font-style:normal;color:var(--fade);font-size:13px}
+.conf{font:500 12px/1.6 var(--f-mono);color:var(--fade);margin:10px 0 12px}.conf b{color:var(--ink);letter-spacing:.2em}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-size:14px;margin:0}.sum .big{font-weight:700;font-size:17px}
+.list{margin:0;padding:0;list-style:none;font-size:13px}.list li{display:grid;grid-template-columns:max-content 1fr;gap:14px;padding:2px 0}
+.list .k{font-family:var(--f-mono);color:var(--fade)}.list small{display:block;color:var(--fade)}
+.fine{font-size:12.5px;color:var(--fade);margin:0 0 6px}
+@media (max-width:820px){.desk{grid-template-columns:minmax(0,1fr);max-width:480px}.front{position:static}.front .slip{transform:none;padding-bottom:40px;-webkit-mask:var(--top) top/12px 100% repeat-x;mask:var(--top) top/12px 100% repeat-x}
+.detail{margin-top:-26px}.detail .slip{padding:26px 20px 34px;-webkit-mask:var(--bot) bottom/12px 100% repeat-x;mask:var(--bot) bottom/12px 100% repeat-x}
+.item dl{grid-template-columns:minmax(0,1fr);gap:2px}.item dd{margin-bottom:8px}.item dt small{display:inline;margin-left:6px}}
+</style></head>
+<body><main class="desk">
+<p class="note" id="note"></p><nav class="runs" id="runs" aria-label="历次打捞 Past runs"></nav>
+<section class="slipwrap front" aria-label="小票正面 Summary"><div class="slip">
+<h1 class="shop">额度打捞<small>QUOTA RESCUE</small></h1><p class="kind" id="kind"></p><hr class="rule">
+<div class="total"><span class="num" id="num"></span><span class="unit">tokens 救回 rescued</span><span class="sub">原本会在重置时作废</span>
+<div class="stamp"><b>已救回</b><i>RESCUED</i><i id="stampdate"></i></div><div class="stamp trial" id="trial" hidden><b>试跑样张 TRIAL</b><i>数字为示意</i></div></div>
+<hr class="rule"><div id="gauges"></div>
+<ul class="legend"><li><span class="you"></span>你自己用的 yours</li><li><span class="got"></span>打捞回来的 rescued</li><li><span></span>留的余量 kept free</li></ul>
+<hr class="rule"><p class="why"><b>为什么出手 WHY IT FIRED</b><span id="reason"></span></p><hr class="rule"><dl class="meta" id="meta"></dl>
+<div class="barcode"><span id="bc" aria-hidden="true"></span><small id="bctext"></small></div></div></section>
+<section class="slipwrap detail" aria-label="明细 Itemized questions"><div class="slip">
+<div class="dhead"><h2>明细</h2><span id="dcount"></span></div><div id="items"></div><hr class="rule"><dl class="sum" id="sum"></dl>
+<div id="cons"><hr class="rule"><p class="lab">想过但没问 CONSIDERED, NOT ASKED</p><ul class="list" id="consl"></ul></div>
+<hr class="rule"><p class="lab">没出手的检查 CHECKS THAT SPENT NOTHING</p><ul class="list" id="skips"></ul><hr class="rule">
+<p class="fine">这些问题是 AI 站在你的角度替你问的，不是你本人问的。Asked on your behalf, not by you.</p>
+<p class="fine">哪一题没用？回一句「第 2 题没用」，下次会少问这一类。Tell Claude which ones missed.</p>
+<p class="fine" id="tknote"></p><p class="fine" id="next" style="font-family:var(--f-mono)"></p></div></section></main>
+<script type="application/json" id="qr-data">/*QR_DATA*/{}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('qr-data').textContent.replace('/*QR_DATA*/','')),runs=D.runs||[],cur=runs.length-1;
+var $=function(id){return document.getElementById(id)},fmt=function(n){return Number(n||0).toLocaleString('en-US')};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function add(p){for(var i=1;i<arguments.length;i++)p.appendChild(arguments[i]);return p}
+function gauge(label,g){var w=el('div','gauge'),row=add(el('div','row'),el('span',null,label));
+ if(!g||g.before==null||g.after==null)return add(w,add(row,el('b',null,'未读到 not read')));
+ var d=Math.max(g.after-g.before,0),bar=el('div','bar'),a=el('i','you'),b=el('i','got');a.style.width=g.before+'%';b.style.width=d+'%';
+ bar.setAttribute('role','img');bar.setAttribute('aria-label',label+'：原本 '+g.before+'%，打捞后 '+g.after+'%');
+ return add(w,add(row,el('b',null,g.before+'% → '+g.after+'%  +'+d)),add(bar,a,b))}
+function rows(ul,arr,empty,fn){ul.textContent='';arr.forEach(function(x){add(ul,fn(x))});if(!arr.length)add(ul,el('li',null,empty))}
+function draw(){var r=runs[cur];if(!r)return;var ap=r.tokens_measured?'':'≈',qs=r.questions||[];
+ $('note').textContent=D.note||'';$('note').hidden=!D.note;$('kind').textContent=r.date+' · '+(r.mode_label||'');
+ $('num').textContent=ap+fmt(r.tokens);$('stampdate').textContent=r.date;$('trial').hidden=!r.trial;
+ var g=$('gauges');g.textContent='';add(g,gauge('5 小时窗口 5-hour window',r.five),gauge('本周额度 Weekly limit',r.weekly));
+ $('reason').textContent=r.reason||'';var m=$('meta');m.textContent='';(r.meta||[]).forEach(function(p){add(m,el('dt',null,p[0]),el('dd',null,p[1]))});
+ var bc=$('bc');bc.textContent='';('*'+r.id+'*').split('').forEach(function(ch){var c=ch.charCodeAt(0);for(var k=0;k<4;k++){var s=el('i');
+  s.style.width=(((c>>k)&1)?3:1)+'px';s.style.marginRight=(((c>>(k+3))&1)?3:1.5)+'px';add(bc,s)}});$('bctext').textContent=r.id;
+ var box=$('items');box.textContent='';$('dcount').textContent=qs.length+' 个问题 questions';
+ qs.forEach(function(q,i){var a=el('article','item'),dl=el('dl'),fb=el('dd','fb'),s=el('dd','src'),c=el('p','conf','把握 CONFIDENCE '),n=q.confidence||0;
+  function dt(zh,en){add(dl,add(el('dt',null,zh),el('small',null,en)))}
+  add(a,add(el('header'),el('span',null,String(i+1).padStart(2,'0')),el('span',null,q.area||''),el('span','dots'),
+   el('span','tk',(q.score!=null?q.score+' 分 · ':'')+ap+fmt(q.tokens)+' tk')),el('h3',null,q.q));
+  dt('为什么问','WHY NOW');add(dl,el('dd',null,q.why));
+  dt('反馈','FEEDBACK');(q.feedback||[]).forEach(function(t){add(fb,el('p',null,t))});add(dl,fb);
+  dt('下一步','NEXT STEP');add(dl,add(el('dd'),el('span','next',q.next)));
+  dt('来源','SOURCES');(q.sources||[]).forEach(function(x){var l=el('a',null,x.title);l.href=x.url;l.rel='noopener';add(s,l)});
+  if(!(q.sources||[]).length)add(s,el('em',null,'没有外部来源 no external source'));add(dl,s);
+  add(c,el('b',null,'●●●'.slice(0,n)+'○○○'.slice(0,3-n)),document.createTextNode(' '+(q.confidence_note||'')+(q.type?' · '+q.type:'')));add(box,add(a,dl,c))});
+ var all=runs.reduce(function(t,x){return t+(x.tokens||0)},D.archived_tokens||0),sm=$('sum');sm.textContent='';
+ add(sm,el('dt','big','本次合计 This run'),el('dd','big',ap+fmt(r.tokens)+' tk'),el('dt',null,'累计打捞 All runs'),el('dd',null,fmt(all)+' tk · '+(runs.length+(D.archived_runs||0))+' 次'));
+ $('cons').hidden=!(r.considered||[]).length;
+ rows($('consl'),r.considered||[],'',function(x){return add(el('li'),el('span','k',x.score+' 分'),add(el('span',null,x.q),el('small',null,x.why_not||'')))});
+ rows($('skips'),(D.skips||[]).slice(-6),'还没有记录',function(x){return add(el('li'),el('span','k',x.at),el('span',null,x.reason))});
+ $('tknote').textContent=r.tokens_measured?'token 数为实测 (每个问题的子任务完成后回报)。':'带 ≈ 的 token 数是估算，不是实测。≈ marks an estimate.';
+ $('next').textContent=D.next_check?'下次检查 NEXT CHECK  '+D.next_check:'';
+ var nav=$('runs');nav.textContent='';nav.hidden=runs.length<2;
+ runs.forEach(function(x,i){var b=el('button',null,x.date+' · '+fmt(x.tokens)+' tk');b.type='button';b.setAttribute('aria-pressed',i===cur?'true':'false');b.onclick=function(){cur=i;draw()};add(nav,b)})}
+draw()})();
+</script></body></html>
