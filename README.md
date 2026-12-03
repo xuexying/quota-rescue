@@ -2,6 +2,10 @@
 
 > **English** — A Claude skill that notices when your 5-hour window or weekly limit is about to reset with quota left over, and spends that leftover on work you would have asked for anyway: more research on what you are already digging into, the next step on a project you keep iterating, or a clickable prototype of an idea you liked. It stays out of your way while you are working, keeps weekly quota you may still need, and hands back a receipt showing what it did. Instructions are written in Chinese; the scripts and tests are in English.
 
+[<img src="docs/promo-cover.png" width="480" alt="宣传视频：3 秒后，Tok 将被清零 Watch the 48s promo video">](docs/promo.mp4)
+
+▶ 点击上图观看 **48 秒宣传视频**（[docs/promo.mp4](docs/promo.mp4)，GitHub 页面内直接播放）。
+
 <img src="docs/receipt-example.png" width="360" alt="示例小票 example receipt">
 
 （上图是虚构数据的示例小票，完整版见 [docs/receipt-example.html](docs/receipt-example.html)。）
